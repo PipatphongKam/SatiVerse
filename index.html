@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SatiVerse | สติเวิร์ส — Cozy Forest & Chill Jazz Sanctuary</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Prompt, Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Prompt:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            baseDark: '#080D0A',
+            forestDark: '#0B120E',
+            accentGreen: '#38A169',
+            freshGreen: '#48BB78',
+            pastelMint: '#A7D7C5',
+            sageGreen: '#727E6E',
+            oliveBorder: 'rgba(72, 187, 120, 0.25)',
+          },
+          fontFamily: {
+            thai: ['Prompt', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Prompt', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="h-screen w-full bg-baseDark text-white antialiased selection:bg-accentGreen selection:text-baseDark relative flex flex-col justify-between overflow-hidden">
+
+  <!-- 1. Atmospheric Nature Background & Bokeh Canvas -->
+  <div class="fixed inset-0 forest-bg-layer z-0 pointer-events-none"></div>
+  <canvas id="bokehCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="lens-dof-overlay"></div>
+
+  <!-- Hidden HTML5 Audio Element for Cozy Chill Jazz Music -->
+  <audio id="bgmAudio" loop preload="auto" crossorigin="anonymous"></audio>
+
+  <!-- ========================================================================= -->
+  <!-- 2. CINEMATIC ONBOARDING OVERLAY                                           -->
+  <!-- ========================================================================= -->
+  <div id="introOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-baseDark text-center px-6 transition-all duration-[1800ms] ease-out">
+    <div class="max-w-2xl mx-auto space-y-6 sm:space-y-8 flex flex-col items-center">
+      
+      <!-- Minimalist Glowing Green Orb -->
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-freshGreen/30 flex items-center justify-center text-freshGreen shadow-[0_0_35px_rgba(72,187,120,0.4)] animate-pulse">
+        <i data-lucide="sparkles" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[1.4]"></i>
+      </div>
+
+      <!-- Main Meditative Quote -->
+      <div class="space-y-3 sm:space-y-4">
+        <h1 id="introText" class="font-serif italic text-xl sm:text-3xl md:text-4xl text-white font-light leading-relaxed tracking-wide opacity-0 transition-opacity duration-1000">
+          "In this quiet space, you are safe to breathe, pause, and let go of everything that feels heavy."
+        </h1>
+        <p id="introSubText" class="font-thai text-xs sm:text-base text-pastelMint/80 font-light tracking-wide opacity-0 transition-opacity duration-1000 delay-500">
+          ในพื้นที่อันเงียบสงบแห่งนี้... ปลอดภัยเสมอที่คุณจะหยุดพัก หายใจ และผ่อนคลายกับเสียงแจ๊สธรรมชาติ
+        </p>
+      </div>
+
+      <!-- Ready Button -->
+      <div id="introBtnContainer" class="pt-2 sm:pt-4 opacity-0 transition-opacity duration-1000 delay-1000">
+        <button id="btnEnterSanctuary" class="btn-liquid-green px-8 sm:px-10 py-3.5 sm:py-4 rounded-full font-thai text-sm sm:text-base tracking-wider flex items-center gap-3 cursor-pointer group">
+          <span>ฉันพร้อมแล้ว</span>
+          <span class="text-baseDark/70 text-xs font-sans font-semibold">(I'm ready)</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Audio note -->
+      <div id="introAudioNotice" class="text-[11px] sm:text-xs text-sageGreen flex items-center gap-2 opacity-0 transition-opacity duration-1000 delay-1000">
+        <i data-lucide="music" class="w-3.5 h-3.5 text-freshGreen"></i>
+        <span>ระบบจะเริ่มบรรเลงดนตรี Acoustic Jazz คลอเบาๆ เพื่อความผ่อนคลาย (Feel-Good Audio)</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. MAIN SANCTUARY DASHBOARD (OPTIMIZED FOR 100% BROWSER ZOOM)             -->
+  <!-- ========================================================================= -->
+  <div id="mainSanctuary" class="relative z-10 h-screen w-full opacity-0 transition-opacity duration-1000 pointer-events-none flex flex-col justify-between overflow-hidden pt-2 sm:pt-3 pb-24 sm:pb-28">
+    
+    <!-- Top Apple Glass Navigation Header -->
+    <header class="w-full px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-between shrink-0">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-accentGreen/15 border border-accentGreen/35 flex items-center justify-center text-freshGreen shadow-[0_0_20px_rgba(56,161,105,0.35)] liquid-glass">
+          <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]"></i>
+        </div>
+        <div>
+          <span class="font-serif text-base sm:text-xl tracking-wider text-white font-semibold block leading-none">SatiVerse</span>
+          <span class="font-thai text-[9px] sm:text-[10px] text-pastelMint/70 tracking-widest uppercase">ส ติ เ วิ ร์ ส • FOREST CHILL JAZZ</span>
+        </div>
+      </div>
+
+      <!-- Center Status Pill: Technique & Time & Track -->
+      <div class="hidden sm:flex items-center gap-2.5 sm:gap-3 text-xs font-thai text-white/90 border border-white/15 px-3.5 py-1.5 rounded-full liquid-glass">
+        <span class="flex items-center gap-1.5 text-freshGreen">
+          <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+          <strong id="headerTechniqueName">Box Breathing (4-4-4-4)</strong>
+        </span>
+        <span class="text-sageGreen">•</span>
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-sageGreen"></i>
+          <span id="headerTimerRemaining">อิสระ (Free Flow)</span>
+        </span>
+        <span class="text-sageGreen">•</span>
+        <span class="flex items-center gap-1.5 text-pastelMint">
+          <i data-lucide="music-2" class="w-3.5 h-3.5"></i>
+          <span id="headerJazzStatus">Saxophone Sunset Jazz</span>
+        </span>
+      </div>
+
+      <!-- Right Quick Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Quick Tibetan Bell Strike -->
+        <button id="btnQuickBell" title="เคาะระฆังธิเบต (Strike Tibetan Singing Bowl)" class="p-2 sm:p-2.5 rounded-full liquid-glass hover:border-freshGreen/40 text-white/80 hover:text-freshGreen transition cursor-pointer">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Sound Mixer Drawer Toggle -->
+        <button onclick="toggleModal('modalSound')" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full liquid-glass hover:border-freshGreen/40 text-xs text-white/90 hover:text-white transition cursor-pointer">
+          <i id="headerSoundIcon" data-lucide="music" class="w-3.5 h-3.5 text-freshGreen"></i>
+          <span class="hidden md:inline font-thai font-medium">ดนตรี Acoustic Jazz</span>
+        </button>
+      </div>
+
+    </header>
+
+    <!-- Central Breath Pacer Space (Fluid Viewport Adaptive) -->
+    <main class="max-w-4xl mx-auto px-4 w-full flex-1 flex flex-col items-center justify-center text-center relative py-1 min-h-0">
+      
+      <!-- Session Sub-Tag & Micro Mindful Guidance -->
+      <div class="mb-2 shrink-0">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-thai text-freshGreen bg-accentGreen/15 border border-accentGreen/30 liquid-glass">
+          <span class="w-2 h-2 rounded-full bg-freshGreen animate-pulse"></span>
+          <span id="mindfulStatusText">กำหนดสติอยู่กับลมหายใจและดนตรีแจ๊สอันอบอุ่น</span>
+        </div>
+      </div>
+
+      <!-- Main Canvas Breathing Pacer (Proportional Responsive Viewport Box) -->
+      <div class="relative flex items-center justify-center w-[250px] h-[250px] sm:w-[310px] sm:h-[310px] md:w-[350px] md:h-[350px] max-h-[46vh] max-w-[85vw] shrink-0 my-auto">
+        
+        <canvas id="breathCanvas" width="420" height="420" class="w-full h-full object-contain drop-shadow-[0_0_60px_rgba(72,187,120,0.4)]"></canvas>
+
+        <!-- Center Phase Typography -->
+        <div class="absolute flex flex-col items-center justify-center text-center pointer-events-none px-4">
+          <span id="breathPhaseTitle" class="font-thai text-xl sm:text-2xl md:text-3xl font-medium text-white tracking-wide transition-all duration-300 text-glow-soft">
+            พร้อมแล้วกดเริ่มต้น
+          </span>
+          <span id="breathPhaseSub" class="text-[10px] sm:text-xs font-sans text-pastelMint uppercase tracking-widest mt-0.5 font-semibold">
+            Ready to Pause
+          </span>
+          <span id="breathTimerNum" class="font-serif text-4xl sm:text-5xl md:text-6xl font-light text-white mt-1 sm:mt-2 transition-transform drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]">
+            4
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Dynamic Mindful Micro-Prompt below Circle -->
+      <div class="my-1.5 sm:my-2 max-w-md mx-auto shrink-0 px-2">
+        <p id="breathGuidanceTip" class="text-xs sm:text-sm font-thai text-white/80 font-light transition-all duration-500 leading-relaxed">
+          "ผ่อนคลายกล้ามเนื้อใบหน้าและไหล่... ปล่อยใจไปกับท่วงทำนองอันนุ่มนวล"
+        </p>
+      </div>
+
+      <!-- Stats Pill below Pacer -->
+      <div class="flex items-center gap-3 sm:gap-5 mt-1 sm:mt-2 text-[11px] sm:text-xs font-thai text-white/90 shrink-0">
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass">
+          <i data-lucide="repeat" class="w-3.5 h-3.5 text-freshGreen"></i>
+          <span>รอบที่สำเร็จ: <strong id="breathCycleCount" class="text-freshGreen font-sans text-xs sm:text-sm font-bold">0</strong> รอบ</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass">
+          <i data-lucide="hourglass" class="w-3.5 h-3.5 text-pastelMint"></i>
+          <span>เวลาที่ฝึก: <strong id="sessionElapsedText" class="text-white font-sans text-xs sm:text-sm font-semibold">00:00</strong></span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 4. BOTTOM FLOATING LIQUID DOCK (RESPONSIVE VIEWPORT POSITIONING)           -->
+    <!-- ========================================================================= -->
+    <div class="fixed bottom-3 sm:bottom-5 inset-x-0 z-40 flex justify-center px-4 pointer-events-auto">
+      <nav class="liquid-dock rounded-full p-2 sm:p-2.5 flex items-center gap-2 sm:gap-3">
+        
+        <!-- Technique Selector Button -->
+        <button onclick="toggleModal('modalTechnique')" id="btnOpenTechnique" class="dock-btn cursor-pointer" title="เลือกเทคนิคการหายใจ (Techniques)">
+          <i data-lucide="wind" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]"></i>
+        </button>
+
+        <!-- Meditation Timer Duration Button -->
+        <button onclick="toggleModal('modalTimer')" id="btnOpenTimer" class="dock-btn cursor-pointer" title="ตั้งเวลาทำสมาธิ (Session Duration)">
+          <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]"></i>
+        </button>
+
+        <!-- Main Prominent Play/Pause Button (Fresh Emerald Green) -->
+        <button id="btnToggleBreath" class="btn-liquid-green px-6 sm:px-8 py-2.5 sm:py-3 rounded-full flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-thai">
+          <i id="breathPlayIcon" data-lucide="play" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"></i>
+          <span id="breathBtnLabel">เริ่มฝึกหายใจ</span>
+        </button>
+
+        <!-- Soundscape Mixer Button -->
+        <button onclick="toggleModal('modalSound')" id="btnOpenSound" class="dock-btn cursor-pointer" title="เครื่องเล่นเพลง Cozy Chill Jazz">
+          <i data-lucide="music" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]"></i>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="btnResetBreath" class="dock-btn cursor-pointer text-sageGreen hover:text-white" title="เริ่มรอบใหม่ (Reset)">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 5. MODAL POPUPS (APPLE LIQUID GLASS)                                      -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL 1: BREATHING TECHNIQUES SELECTOR -->
+  <div id="modalTechnique" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-all duration-300">
+    <div onclick="toggleModal('modalTechnique')" class="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"></div>
+    
+    <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto liquid-glass-dark rounded-[36px] p-6 sm:p-8 space-y-6 shadow-2xl border border-white/20">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="wind" class="w-5 h-5 text-freshGreen"></i>
+          <h3 class="text-lg font-thai font-medium text-white">เลือกเทคนิคการหายใจ</h3>
+        </div>
+        <button onclick="toggleModal('modalTechnique')" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Techniques List -->
+      <div class="space-y-3">
+        
+        <!-- Box Breathing -->
+        <div onclick="selectTechnique('box')" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen/50 transition cursor-pointer flex items-center justify-between group technique-card active-card" data-tech="box">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-thai text-sm font-medium text-white group-hover:text-freshGreen transition">Box Breathing</span>
+              <span class="text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-accentGreen/25 text-freshGreen font-semibold">4-4-4-4</span>
+            </div>
+            <p class="text-xs font-thai text-sageGreen">เหมาะสำหรับลดความเครียด เพิ่มโฟกัส และปรับสมดุลสติ</p>
+          </div>
+          <i data-lucide="check" class="w-4 h-4 text-freshGreen check-icon"></i>
+        </div>
+
+        <!-- 4-7-8 Relaxing -->
+        <div onclick="selectTechnique('calm')" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen/50 transition cursor-pointer flex items-center justify-between group technique-card" data-tech="calm">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-thai text-sm font-medium text-white group-hover:text-freshGreen transition">4-7-8 Relaxing Breath</span>
+              <span class="text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-pastelMint/20 text-pastelMint font-semibold">4-7-8</span>
+            </div>
+            <p class="text-xs font-thai text-sageGreen">ช่วยผ่อนคลายประสาทอย่างลึกซึ้ง เหมาะสำหรับคลายกังวลก่อนนอน</p>
+          </div>
+          <i data-lucide="check" class="w-4 h-4 text-freshGreen check-icon hidden"></i>
+        </div>
+
+        <!-- Coherent 5-5 -->
+        <div onclick="selectTechnique('balance')" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen/50 transition cursor-pointer flex items-center justify-between group technique-card" data-tech="balance">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-thai text-sm font-medium text-white group-hover:text-freshGreen transition">Deep Calm (Coherent 5-5)</span>
+              <span class="text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-accentGreen/20 text-emerald-300 font-semibold">5-5</span>
+            </div>
+            <p class="text-xs font-thai text-sageGreen">ปรับความถี่คลื่นหัวใจ (HRV) ให้คงที่ สงบนิ่ง และสมดุล</p>
+          </div>
+          <i data-lucide="check" class="w-4 h-4 text-freshGreen check-icon hidden"></i>
+        </div>
+
+        <!-- Custom Pattern -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+          <div onclick="toggleCustomInputs()" class="flex items-center justify-between cursor-pointer">
+            <span class="font-thai text-sm font-medium text-white">กำหนดวินาทีเอง (Custom Pattern)</span>
+            <i id="customArrow" data-lucide="chevron-down" class="w-4 h-4 text-sageGreen transition-transform"></i>
+          </div>
+
+          <div id="customInputsContainer" class="grid grid-cols-4 gap-2 pt-2 hidden">
+            <div>
+              <label class="text-[10px] font-thai text-sageGreen block mb-1">เข้า (s)</label>
+              <input type="number" id="customIn" min="1" max="20" value="4" class="w-full p-2 rounded-xl bg-black/60 border border-white/10 text-xs font-sans text-center text-freshGreen focus:border-freshGreen">
+            </div>
+            <div>
+              <label class="text-[10px] font-thai text-sageGreen block mb-1">กลั้น (s)</label>
+              <input type="number" id="customHoldIn" min="0" max="20" value="4" class="w-full p-2 rounded-xl bg-black/60 border border-white/10 text-xs font-sans text-center text-freshGreen focus:border-freshGreen">
+            </div>
+            <div>
+              <label class="text-[10px] font-thai text-sageGreen block mb-1">ออก (s)</label>
+              <input type="number" id="customOut" min="1" max="20" value="4" class="w-full p-2 rounded-xl bg-black/60 border border-white/10 text-xs font-sans text-center text-freshGreen focus:border-freshGreen">
+            </div>
+            <div>
+              <label class="text-[10px] font-thai text-sageGreen block mb-1">พัก (s)</label>
+              <input type="number" id="customHoldOut" min="0" max="20" value="4" class="w-full p-2 rounded-xl bg-black/60 border border-white/10 text-xs font-sans text-center text-freshGreen focus:border-freshGreen">
+            </div>
+            <button onclick="applyCustomTechnique()" class="col-span-4 mt-2 py-2.5 rounded-xl bg-accentGreen/25 hover:bg-freshGreen text-freshGreen hover:text-baseDark text-xs font-thai font-semibold border border-freshGreen/30 transition cursor-pointer">
+              ใช้จังหวะที่กำหนดเองนี้
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 2: MEDITATION TIMER DURATION SELECTOR -->
+  <div id="modalTimer" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-all duration-300">
+    <div onclick="toggleModal('modalTimer')" class="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"></div>
+    
+    <div class="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto liquid-glass-dark rounded-[36px] p-6 sm:p-8 space-y-6 shadow-2xl border border-white/20 text-center">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clock" class="w-5 h-5 text-freshGreen"></i>
+          <h3 class="text-lg font-thai font-medium text-white">ตั้งเวลาทำสมาธิ (Session Duration)</h3>
+        </div>
+        <button onclick="toggleModal('modalTimer')" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Duration Options -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="setSessionDuration(0)" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen text-left space-y-1 transition duration-btn active-timer-btn" data-time="0">
+          <span class="text-sm font-thai font-medium text-white block">อิสระ (Free Flow)</span>
+          <span class="text-[11px] font-thai text-sageGreen">ฝึกเรื่อยๆ จนกว่าจะหยุด</span>
+        </button>
+
+        <button onclick="setSessionDuration(60)" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen text-left space-y-1 transition duration-btn" data-time="60">
+          <span class="text-sm font-thai font-medium text-white block">1 นาที (Quick Reset)</span>
+          <span class="text-[11px] font-thai text-sageGreen">พักเบรกสั้นๆ เติมพลัง</span>
+        </button>
+
+        <button onclick="setSessionDuration(180)" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen text-left space-y-1 transition duration-btn" data-time="180">
+          <span class="text-sm font-thai font-medium text-white block">3 นาที (Calm Focus)</span>
+          <span class="text-[11px] font-thai text-sageGreen">ปรับสมาธิก่อนเริ่มงาน</span>
+        </button>
+
+        <button onclick="setSessionDuration(300)" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen text-left space-y-1 transition duration-btn" data-time="300">
+          <span class="text-sm font-thai font-medium text-white block">5 นาที (Deep Reset)</span>
+          <span class="text-[11px] font-thai text-sageGreen">คืนสมดุลให้ร่างกาย</span>
+        </button>
+
+        <button onclick="setSessionDuration(600)" class="col-span-2 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-freshGreen text-left space-y-1 transition duration-btn" data-time="600">
+          <span class="text-sm font-thai font-medium text-white block">10 นาที (Full Meditation)</span>
+          <span class="text-[11px] font-thai text-sageGreen">ทำสมาธิเต็มรูปแบบเพื่อความสงบล้ำลึก</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 3: COZY CHILL JAZZ & AMBIENCE MIXER -->
+  <div id="modalSound" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-all duration-300">
+    <div onclick="toggleModal('modalSound')" class="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"></div>
+    
+    <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto liquid-glass-dark rounded-[36px] p-6 sm:p-8 space-y-6 shadow-2xl border border-white/20">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="music" class="w-5 h-5 text-freshGreen"></i>
+          <h3 class="text-lg font-thai font-medium text-white">เครื่องเล่นเพลง Cozy Chill Jazz</h3>
+        </div>
+        <button onclick="toggleModal('modalSound')" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        
+        <!-- BGM Track Selector (Real Acoustic Jazz with Saxophone & Trumpet) -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-thai text-white flex items-center gap-2 font-medium">
+              <i data-lucide="disc" class="w-4 h-4 text-freshGreen"></i>
+              <span>เครื่องเป่า Acoustic Jazz (Sax & Trumpet)</span>
+            </span>
+            <span id="txtBgmVol" class="font-sans text-xs text-freshGreen font-semibold">70%</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="switchJazzTrack(0)" id="btnTrack0" class="py-2.5 px-2 rounded-xl bg-accentGreen text-baseDark font-semibold text-[11px] font-thai transition cursor-pointer text-center">
+              🎷 Sax Sunset
+            </button>
+            <button onclick="switchJazzTrack(1)" id="btnTrack1" class="py-2.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-thai transition cursor-pointer text-center">
+              🎺 Muted Trumpet
+            </button>
+            <button onclick="switchJazzTrack(2)" id="btnTrack2" class="py-2.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-thai transition cursor-pointer text-center">
+              🎷 Velvet Tenor
+            </button>
+          </div>
+
+          <!-- Volume Slider for BGM -->
+          <input type="range" id="sliderBgmVol" min="0" max="100" value="70" class="w-full mt-2">
+        </div>
+
+        <!-- Chimes on Breath checkbox -->
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 cursor-pointer">
+          <span class="text-xs font-thai text-white flex items-center gap-2">
+            <i data-lucide="bell" class="w-4 h-4 text-freshGreen"></i>
+            <span>เสียงระฆังธิเบตเปลี่ยนจังหวะ (Singing Bowl Chime)</span>
+          </span>
+          <input type="checkbox" id="chkBreathAudioCues" checked class="rounded border-white/20 bg-black text-freshGreen focus:ring-0 w-4 h-4 cursor-pointer">
+        </label>
+
+        <!-- Forest Rain & Breeze Accompaniment Slider -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <div class="flex justify-between text-xs font-thai text-white/90">
+            <span class="flex items-center gap-2"><i data-lucide="cloud-rain" class="w-4 h-4 text-pastelMint"></i> เสียงฝนและลมป่าธรรมชาติ (Forest Ambience)</span>
+            <span id="txtRainVol" class="font-sans text-sageGreen">30%</span>
+          </div>
+          <input type="range" id="sliderRainVol" min="0" max="100" value="30" class="w-full">
+        </div>
+
+        <!-- Master Mute Toggle -->
+        <button id="btnToggleAllAudio" class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-thai text-white flex items-center justify-center gap-2 transition cursor-pointer">
+          <i id="btnAllAudioIcon" data-lucide="volume-2" class="w-4 h-4 text-freshGreen"></i>
+          <span id="btnAllAudioText">หยุดเสียงดนตรีชั่วคราว</span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 4: SESSION COMPLETED SUMMARY -->
+  <div id="modalSessionDone" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-all duration-300">
+    <div onclick="toggleModal('modalSessionDone')" class="absolute inset-0 bg-black/80 backdrop-blur-md cursor-pointer"></div>
+    
+    <div class="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto liquid-glass-dark rounded-[36px] p-6 sm:p-8 space-y-6 shadow-2xl border border-white/20 text-center">
+      
+      <div class="w-16 h-16 rounded-full bg-accentGreen/20 border border-freshGreen/40 flex items-center justify-center text-freshGreen mx-auto shadow-[0_0_35px_rgba(72,187,120,0.5)] animate-pulse">
+        <i data-lucide="heart" class="w-7 h-7 stroke-[1.5]"></i>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-xl sm:text-2xl font-thai font-medium text-white">
+          จบรอบการฝึกสมาธิแล้ว ✨
+        </h3>
+        <p class="text-xs sm:text-sm font-thai text-pastelMint/80 font-light">
+          ขอบคุณตัวเองที่มอบช่วงเวลาอันเงียบสงบและผ่อนคลายนี้ให้กับจิตใจ
+        </p>
+      </div>
+
+      <!-- Stats Box -->
+      <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+        <div>
+          <span class="text-[11px] font-thai text-sageGreen block">เวลาที่ฝึกรวม</span>
+          <strong id="doneTotalTime" class="text-lg font-sans font-bold text-freshGreen">00:00</strong>
+        </div>
+        <div>
+          <span class="text-[11px] font-thai text-sageGreen block">รอบการหายใจ</span>
+          <strong id="doneTotalCycles" class="text-lg font-sans font-bold text-white">0 รอบ</strong>
+        </div>
+      </div>
+
+      <button onclick="toggleModal('modalSessionDone')" class="btn-liquid-green w-full py-3.5 rounded-full text-sm font-thai cursor-pointer">
+        รับรู้ความสงบและทำต่อ
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full liquid-glass border border-freshGreen/50 text-white text-xs font-thai shadow-2xl backdrop-blur-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-freshGreen"></i>
+    <span id="toastMessage">แจ้งเตือน</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
